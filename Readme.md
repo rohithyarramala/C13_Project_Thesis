@@ -1,6 +1,7 @@
+
 # Project Avatar: A Modular, Tool-Augmented Framework for Real-Time Multi-Modal Conversational Agents
 
-**Project Avatar** is a next-generation conversational AI framework designed to bridge the gap between static LLM responses and immersive, real-time digital human interaction. Unlike monolithic systems that suffer from high latency, Avatar uses a **decoupled, three-layer architecture** and a unique **"Waterfall Delivery Strategy"** to provide near-instantaneous multi-modal feedback.
+**Project Avatar** is a next-generation conversational AI framework designed to bridge the gap between static LLM responses and immersive, real-time digital human interaction. By utilizing a  **decoupled, multi-repo architecture** , Avatar ensures high-performance rendering and low-latency feedback.
 
 ---
 
@@ -8,124 +9,95 @@
 
 ### 1. Decoupled Multi-Modal Architecture
 
-The system is split into three independent layers managed by an  **Asynchronous Orchestrator** , preventing "head-of-line blocking":
-
-* **Intelligence Layer:** Powered by a locally hosted **Qwen-2.5 LLM** (via Ollama) with native tool-calling capabilities.
-* **Acoustic Layer:** Utilizes the **Kokoro-82M ONNX** engine for zero-shot voice cloning with sub-3s inference.
-* **Visual Layer:** Leverages **MuseTalk** and **Wav2Lip** for high-fidelity, audio-driven lip synchronization.
+The system is split into specialized modules within the backend, preventing "head-of-line blocking" and allowing parallel processing of text, audio, and video.
 
 ### 2. Waterfall Delivery Strategy
 
 To minimize perceived latency, Avatar delivers content progressively:
 
-* **L1 (Text):** Instantaneous rendering ( **< 1ms** ) for immediate user feedback.
-* **L2 (Audio):** Synchronized voice output follows within  **2–3 seconds** .
-* **L3 (Video):** Progressive video streaming begins as frames are rendered, completing the immersion.
+* **L1 (Text):** Instantaneous rendering via the  **Web Interface** .
+* **L2 (Audio):** Synchronized voice output from the **Kokoro-TTS** module.
+* **L3 (Video):** Progressive video streaming powered by the **Wav2Lip** pipeline.
 
-### 3. Sanitization Layer (Zero-Token Error Logic)
+### 3. Sanitization & Adaptive Logic
 
-A specialized processing layer that strips internal "thought" tokens (**<**t**hink**>**...** tags), JSON metadata, and tool-call structures, ensuring the user only ever sees clean, professional natural language.
-
-### 4. Adaptive Modality Switcher
-
-An intelligent router that selects the interaction tier (L1, L2, or L3) based on query intent, response complexity, and real-time GPU availability to optimize resource consumption.
+Embedded within the core backend logic to strip internal "thought" tokens and metadata, ensuring the user interface remains clean and focused on natural language.
 
 ---
 
 ## 🛠 Tech Stack
 
-| Component             | Technology                  |
-| --------------------- | --------------------------- |
-| **LLM Runtime** | Ollama (Qwen-2.5 7B/14B)    |
-| **TTS Engine**  | Kokoro-82M (ONNX Optimized) |
-| **Lip-Sync**    | MuseTalk / Wav2Lip          |
-| **Backend**     | Python 3.10+, FastAPI       |
-| **Frontend**    | React, Tailwind CSS, WebRTC |
-| **Inference**   | NVIDIA CUDA (RTX 3080/4090) |
-
-Export to Sheets
+| **Component**   | **Technology**                           |
+| --------------------- | ---------------------------------------------- |
+| **LLM Runtime** | Ollama (Qwen-2.5 7B/14B)                       |
+| **TTS Engine**  | Kokoro-82M (ONNX Optimized)                    |
+| **Lip-Sync**    | Wav2Lip / MuseTalk                             |
+| **Backend**     | Python, FastAPI                                |
+| **Frontend**    | Next.js (App Router), TypeScript, Tailwind CSS |
+| **Inference**   | NVIDIA CUDA (RTX 3080/4090)                    |
 
 ---
 
 ## 📂 Project Structure
 
+Based on the current implementation, the project is organized into a **Backend** (Logic/Inference) and a **Web Interface** (User Experience).
+
 **Plaintext**
 
 ```
 project-avatar/
-├── core/
-│   ├── orchestrator.py      # Main LangGraph / Async logic
-│   ├── sanitization.py      # Zero-Token Error filtering
-│   └── switcher.py          # Adaptive Modality Logic
-├── layers/
-│   ├── intelligence/        # LLM prompt engineering & tool definitions
-│   ├── acoustic/            # Kokoro ONNX inference scripts
-│   └── visual/              # MuseTalk/Wav2Lip rendering pipeline
-├── web/                     # React-based multi-modal dashboard
-└── tools/                   # Custom Python scripts for tool-augmented reasoning
+├── project-avatar-backend/
+│   ├── api/                        # FastAPI routes & Orchestration logic
+│   ├── BaseOllamaAvatarModel/      # Intelligence Layer (Qwen-2.5 integration)
+│   ├── kokoro-tts/                 # Acoustic Layer (Zero-shot voice cloning)
+│   └── wav2lip/                    # Visual Layer (Audio-driven lip-sync)
+│
+└── project-avatar-web-interface/   # Next.js Multi-modal Dashboard
+    ├── app/                        # Next.js App Router (Pages & Layouts)
+    ├── components/                 # Reusable UI components (Avatar viewer, Chat)
+    ├── hooks/                      # Custom React hooks for state/socket management
+    ├── public/                     # Static assets (Models, base videos)
+    └── next.config.ts              # Frontend configuration
 ```
 
 ---
 
 ## ⚡ Performance Benchmarks
 
-Project Avatar demonstrates significant improvements over baseline monolithic systems like UniTalker (2025).
-
-| Metric                              | Project Avatar            | Improvement      |
-| ----------------------------------- | ------------------------- | ---------------- |
-| **Text Latency (TTFT)**       | **<**10**m**s | ~90% Reduction   |
-| **Audio Generation**          | **2.1**s            | ~40% Faster      |
-| **Lip-Sync Accuracy (LSE-C)** | **8.15**            | High Fidelity    |
-| **Perceived Sync (MOS)**      | **4.35/5.0**        | Superior Realism |
-
-Export to Sheets
-
----
-
-## 👤 Persona Embodiments
-
-The framework supports rapid persona switching with consistent identity:
-
-* **Yamini:** Optimized for personal assistance and general scheduling.
-* **Komali:** A specialized technical recruiter persona with Python-evaluation tools.
-* **Divya:** A high-fidelity demonstration persona for showcasing L3 video capabilities.
+| **Metric**                    | **Project Avatar** | **Improvement** |
+| ----------------------------------- | ------------------------ | --------------------- |
+| **Text Latency (TTFT)**       | **< 10ms**         | ~90% Reduction        |
+| **Audio Generation**          | **2.1s**           | ~40% Faster           |
+| **Lip-Sync Accuracy (LSE-C)** | **8.15**           | High Fidelity         |
+| **Perceived Sync (MOS)**      | **4.35 / 5.0**     | Superior Realism      |
 
 ---
 
 ## 🔧 Getting Started
 
-### Prerequisites
+### 1. Backend Setup
 
-* **GPU:** NVIDIA GPU with **≥**8**GB** VRAM (12GB+ recommended for L3).
-* **Software:** Docker, Python 3.10, Ollama.
+**Bash**
 
-### Installation
+```
+cd project-avatar-backend
+# Install dependencies
+pip install -r requirements.txt
+# Ensure Ollama is running
+ollama run avatar
+# Start the API
+python main.py
+```
 
-1. **Clone the Repository:**
-   **Bash**
+### 2. Web Interface Setup
 
-   ```
-   git clone https://github.com/your-repo/project-avatar.git
-   cd project-avatar
-   ```
-2. **Install Dependencies:**
-   **Bash**
+**Bash**
 
-   ```
-   pip install -r requirements.txt
-   ```
-3. **Launch Intelligence Layer:**
-   **Bash**
-
-   ```
-   ollama run qwen2.5
-   ```
-4. **Start the Orchestrator:**
-   **Bash**
-
-   ```
-   python main.py
-   ```
+```
+cd project-avatar-web-interface
+npm install
+npm run dev
+```
 
 ---
 
@@ -141,6 +113,6 @@ The framework supports rapid persona switching with consistent identity:
 
 ## 🔮 Future Roadmap
 
-* **MCP Integration:** Implementing Model Context Protocol for standardized tool-calling.
-* **Emotion-Aware Synthesis:** Dynamically adjusting vocal tone and facial micro-expressions based on sentiment analysis.
-* **Edge Deployment:** Quantizing the Acoustic layer for low-power mobile ARM devices.
+* **Emotion-Aware Synthesis:** Dynamically adjusting vocal tone based on LLM sentiment.
+* **Edge Deployment:** Further optimizing the `kokoro-tts` module for mobile ARM devices.
+* **Advanced Orchestration:** Refining the `api/` layer for better handling of concurrent WebRTC streams.
