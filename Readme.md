@@ -75,6 +75,27 @@ project-avatar/
 
 ## 🔧 Getting Started
 
+### 0. Clone Repositories Into This Project Folder
+
+From the root project folder (`C13_Project_Thesis`), clone both repositories:
+
+**Bash**
+
+```
+git clone https://github.com/rohithyarramala/project-avatar-web-interface
+git clone https://github.com/rohithyarramala/project-avatar-backend
+```
+
+After cloning, your layout should include:
+
+**Plaintext**
+
+```
+C13_Project_Thesis/
+├── project-avatar-backend/
+└── project-avatar-web-interface/
+```
+
 ### 1. Backend Setup
 
 **Bash**
